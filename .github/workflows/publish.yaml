@@ -1,19 +1,54 @@
 name: Publish module
+
 on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
-  release:
-    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
-  terraform_publish:
-    name: Publish module
+  test:
+    name: Pre-publish tests
+    uses: ./.github/workflows/push.yaml
+
+  publish:
+    name: Publish to PSGallery
+    needs: test
     runs-on: ubuntu-latest
+    if: github.repository == 'ice-limited/Terminal-Icons'
+    environment: psgallery
+
     steps:
-      - uses: actions/checkout@v3
-      - name: Publish module
-        id: publish
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap build dependencies
+        shell: pwsh
+        run: ./build.ps1 -Bootstrap
+
+      - name: Verify module manifest
         shell: pwsh
         run: |
-          $apiKey = '${{ secrets.PS_GALLERY_API_KEY }}' | ConvertTo-SecureString -AsPlainText -Force
-          $cred = [pscredential]::new('apikey', $apiKey)
-          ./build.ps1 -Task Publish -PSGalleryApiKey $cred -Bootstrap
+          $psd1 = './Terminal-Icons/Terminal-Icons.psd1'
+          $manifest = Test-ModuleManifest -Path $psd1 -ErrorAction Stop
+          Write-Host "Name:    $($manifest.Name)"
+          Write-Host "Version: $($manifest.Version)"
+          Write-Host "Edition: $($manifest.CompatiblePSEditions -join ', ')"
+          if ($manifest.PowerShellVersion -gt [version]'5.1') {
+            throw "PowerShellVersion must stay at 5.1 for dual-edition support"
+          }
+          if ($manifest.CompatiblePSEditions -notcontains 'Core' -or
+              $manifest.CompatiblePSEditions -notcontains 'Desktop') {
+            throw "CompatiblePSEditions must contain both 'Core' and 'Desktop'"
+          }
+
+      - name: Publish to PSGallery
+        shell: pwsh
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          $apiKey = $env:PSGALLERY_API_KEY | ConvertTo-SecureString -AsPlainText -Force
+          $cred   = [pscredential]::new('apikey', $apiKey)
+          ./build.ps1 -Task Publish -PSGalleryApiKey $cred
