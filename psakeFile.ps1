@@ -50,11 +50,16 @@ task UpdateGlyphs {
 
 task InstallAct {
     if (-not (Get-Command -Name act -CommandType Application -ErrorAction SilentlyContinue)) {
-        if ($IsWindows) {
+        # $IsWindows / $IsLinux / $IsMacOS are PS6+ automatic variables; use [System.Environment] on PS5.1
+        $isWin = if ($PSVersionTable.PSVersion.Major -ge 6) { $IsWindows } else { $true }
+        $isLin = if ($PSVersionTable.PSVersion.Major -ge 6) { $IsLinux  } else { $false }
+        $isMac = if ($PSVersionTable.PSVersion.Major -ge 6) { $IsMacOS  } else { $false }
+
+        if ($isWin) {
             choco install act-cli
-        } elseif ($IsLinux) {
+        } elseif ($isLin) {
             curl https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
-        } elseIf ($IsMacOS) {
+        } elseif ($isMac) {
             brew install nektos/tap/act
         }
     } else {

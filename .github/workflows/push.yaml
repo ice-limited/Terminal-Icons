@@ -2,13 +2,53 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    name: test
+    name: test (${{ matrix.os }} / ${{ matrix.shell }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macOS-latest]
+        include:
+          - os: ubuntu-latest
+            shell: pwsh
+          - os: macos-latest
+            shell: pwsh
+          - os: windows-latest
+            shell: pwsh
+          - os: windows-latest
+            shell: powershell
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
-    - uses: actions/checkout@v3
-    - name: Test
-      run: pwsh -f ./build.ps1 -Task Test -Bootstrap
+      - uses: actions/checkout@v4
+
+      - name: Install Pester 5 (required on PS5.1 which ships with Pester 3)
+        shell: powershell
+        if: matrix.shell == 'powershell'
+        run: |
+          Install-Module -Name Pester -MinimumVersion '5.0' -MaximumVersion '5.99' -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Bootstrap build dependencies
+        run: pwsh -NoProfile -NonInteractive -File ./build.ps1 -Bootstrap
+        if: matrix.shell != 'powershell'
+
+      - name: Bootstrap build dependencies (PS5.1)
+        shell: powershell
+        if: matrix.shell == 'powershell'
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          @('BuildHelpers','PowerShellBuild','psake','PSScriptAnalyzer') | ForEach-Object {
+            if (-not (Get-Module $_ -ListAvailable)) {
+              Install-Module $_ -Scope CurrentUser -Force
+            }
+          }
+
+      - name: Run tests
+        run: ./build.ps1 -Task Test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}-${{ matrix.shell }}
+          path: output/testResults.xml
