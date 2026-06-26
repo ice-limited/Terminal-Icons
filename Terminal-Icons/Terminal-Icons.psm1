@@ -20,7 +20,7 @@ if (-not $script:IsPS7) {
 $moduleRoot    = $PSScriptRoot
 $glyphs        = . $moduleRoot/Data/glyphs.ps1
 $escape        = [char]27
-$colorReset    = "${escape}[0m"
+$colorReset    = if ($script:IsPS7) { $PSStyle.Reset } else { "${escape}[0m" }
 $defaultTheme  = 'devblackops'
 $userThemePath = Get-ThemeStoragePath
 $userThemeData = @{
