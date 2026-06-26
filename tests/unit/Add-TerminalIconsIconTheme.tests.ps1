@@ -1,3 +1,7 @@
+BeforeDiscovery {
+    Import-Module ([IO.Path]::Combine($PSScriptRoot, '..', '..', 'Terminal-Icons', 'Terminal-Icons.psd1')) -Force -ErrorAction Stop
+}
+
 InModuleScope 'Terminal-Icons' {
     Describe 'Add-TerminalIconsIconTheme' {
         Context 'Themes' {
