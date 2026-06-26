@@ -5,7 +5,7 @@ function Import-ColorTheme {
 
     $hash = @{}
     (Get-ChildItem -Path $moduleRoot/Data/colorThemes).ForEach({
-        $colorData = Import-PowerShellDataFile $_.FullName
+        $colorData = & ([scriptblock]::Create((Get-Content -Raw $_.FullName)))
         $hash[$colorData.Name] = $colorData
         $hash[$colorData.Name].Types.Directories[''] = $colorReset
         $hash[$colorData.Name].Types.Files['']       = $colorReset

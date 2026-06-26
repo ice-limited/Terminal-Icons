@@ -1,9 +1,10 @@
+BeforeDiscovery {
+    Import-Module ([IO.Path]::Combine($PSScriptRoot, '..', '..', 'Terminal-Icons', 'Terminal-Icons.psd1')) -Force -ErrorAction Stop
+}
+
 InModuleScope 'Terminal-Icons' {
     Describe 'Glyph integrity' {
         BeforeAll {
-            $modulePath = [IO.Path]::Combine($PSScriptRoot, '..', '..', 'Terminal-Icons', 'Terminal-Icons.psd1')
-            Import-Module $modulePath -Force -ErrorAction Stop
-
             $glyphsPath   = [IO.Path]::Combine($PSScriptRoot, '..', '..', 'Terminal-Icons', 'Data', 'glyphs.ps1')
             $glyphsData   = . $glyphsPath
             $themeDir     = [IO.Path]::Combine($PSScriptRoot, '..', '..', 'Terminal-Icons', 'Data', 'iconThemes')
@@ -13,8 +14,14 @@ InModuleScope 'Terminal-Icons' {
             $glyphsData.Count | Should -BeGreaterThan 100
         }
 
-        It 'All glyph values are single non-empty characters' {
-            $bad = $glyphsData.GetEnumerator() | Where-Object { $_.Value.Length -ne 1 }
+        It 'All glyph values are non-empty and at most one Unicode codepoint' {
+            # Nerd Font v3 glyphs can be surrogate pairs (2 UTF-16 chars = 1 codepoint above U+FFFF)
+            $bad = $glyphsData.GetEnumerator() | Where-Object {
+                $v = $_.Value
+                $v.Length -eq 0 -or
+                ($v.Length -gt 2) -or
+                ($v.Length -eq 2 -and -not [char]::IsHighSurrogate($v[0]))
+            }
             $bad | Should -BeNullOrEmpty
         }
 
