@@ -6,11 +6,25 @@
     CompanyName       = 'Community'
     Copyright         = '(c) Brandon Olin. All rights reserved.'
     Description       = 'PowerShell module to add file icons to terminal based on file extension'
-    PowerShellVersion = '5.1'
+    PowerShellVersion      = '5.1'
+    CompatiblePSEditions   = @('Core', 'Desktop')
     # PowerShellHostName = ''
     # PowerShellHostVersion = ''
     RequiredModules = @()
-    FunctionsToExport = @()
+    FunctionsToExport = @(
+        'Add-TerminalIconsColorTheme'
+        'Add-TerminalIconsIconTheme'
+        'Format-TerminalIcons'
+        'Get-TerminalIconsColorTheme'
+        'Get-TerminalIconsGlyphs'
+        'Get-TerminalIconsIconTheme'
+        'Get-TerminalIconsTheme'
+        'Invoke-TerminalIconsThemeMigration'
+        'Remove-TerminalIconsTheme'
+        'Set-TerminalIconsIcon'
+        'Set-TerminalIconsTheme'
+        'Show-TerminalIconsTheme'
+    )
     CmdletsToExport   = @()
     VariablesToExport = @()
     AliasesToExport   = @()

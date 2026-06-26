@@ -1,14 +1,21 @@
-# Dot source public/private functions
-# $public  = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Public/*.ps1'))  -Recurse -ErrorAction Stop)
-# $private = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Private/*.ps1')) -Recurse -ErrorAction Stop)
-# @($public + $private).ForEach({
-#     try {
-#         . $_.FullName
-#     } catch {
-#         throw $_
-#         $PSCmdlet.ThrowTerminatingError("Unable to dot source [$($import.FullName)]")
-#     }
-# })
+# Dot source private then public functions
+$private = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Private', '*.ps1')) -Recurse -ErrorAction Stop)
+$public  = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Public',  '*.ps1')) -Recurse -ErrorAction Stop)
+foreach ($import in @($private + $public)) {
+    try {
+        . $import.FullName
+    } catch {
+        throw "Unable to dot source [$($import.FullName)]: $_"
+    }
+}
+
+$script:IsPS7  = $PSVersionTable.PSVersion.Major -ge 7
+
+# Ensure UTF-8 output on PS5.1 so Nerd Font glyphs render correctly
+if (-not $script:IsPS7) {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding           = [System.Text.Encoding]::UTF8
+}
 
 $moduleRoot    = $PSScriptRoot
 $glyphs        = . $moduleRoot/Data/glyphs.ps1
