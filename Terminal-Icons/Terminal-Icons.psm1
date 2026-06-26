@@ -50,13 +50,33 @@ $userThemeData.CurrentColorTheme = $prefs.CurrentColorTheme
 # Load user icon and color themes
 # We're ignoring the old 'theme.xml' from Terimal-Icons v0.3.1 and earlier
 (Get-ChildItem $userThemePath -Filter '*_icon.xml').ForEach({
-    $userIconTheme = Import-CliXml -Path $_.FullName
-    $userThemeData.Themes.Icon[$userIconTheme.Name] = $userIconTheme
+    try {
+        $userIconTheme = Import-CliXml -Path $_.FullName -ErrorAction Stop
+        if ($userIconTheme -is [hashtable] -and
+            $userIconTheme.ContainsKey('Name') -and $userIconTheme['Name'] -is [string] -and
+            $userIconTheme.ContainsKey('Types') -and $userIconTheme['Types'] -is [hashtable]) {
+            $userThemeData.Themes.Icon[$userIconTheme.Name] = $userIconTheme
+        } else {
+            Write-Warning "Skipping invalid icon theme file [$($_.FullName)]"
+        }
+    } catch {
+        Write-Warning "Unable to load icon theme [$($_.FullName)]: $_"
+    }
 })
 (Get-ChildItem $userThemePath -Filter '*_color.xml').ForEach({
-    $userColorTheme = Import-CliXml -Path $_.FullName
-    $userThemeData.Themes.Color[$userColorTheme.Name] = $userColorTheme
-    $colorSequences[$userColorTheme.Name] = ConvertTo-ColorSequence -ColorData $userThemeData.Themes.Color[$userColorTheme.Name]
+    try {
+        $userColorTheme = Import-CliXml -Path $_.FullName -ErrorAction Stop
+        if ($userColorTheme -is [hashtable] -and
+            $userColorTheme.ContainsKey('Name') -and $userColorTheme['Name'] -is [string] -and
+            $userColorTheme.ContainsKey('Types') -and $userColorTheme['Types'] -is [hashtable]) {
+            $userThemeData.Themes.Color[$userColorTheme.Name] = $userColorTheme
+            $colorSequences[$userColorTheme.Name] = ConvertTo-ColorSequence -ColorData $userThemeData.Themes.Color[$userColorTheme.Name]
+        } else {
+            Write-Warning "Skipping invalid color theme file [$($_.FullName)]"
+        }
+    } catch {
+        Write-Warning "Unable to load color theme [$($_.FullName)]: $_"
+    }
 })
 
 # Update the builtin themes

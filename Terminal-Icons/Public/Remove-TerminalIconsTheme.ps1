@@ -56,42 +56,40 @@ function Remove-TerminalIconsTheme {
     if ($ColorTheme) {
         if ($currentTheme.Color.Name -ne $ColorTheme) {
             $themePath = Join-Path $themeStoragePath "$($ColorTheme)_color.xml"
-            if (-not (Test-Path $themePath)) {
+            if (-not (Test-Path -LiteralPath $themePath)) {
                 Write-Error "Could not find theme file [$themePath]"
             } else {
                 if ($Force -or $PSCmdlet.ShouldProcess($ColorTheme, 'Remove color theme')) {
-                    if ($userThemeData.Themes.Color.ContainsKey($ColorTheme)) {
-                        $userThemeData.Themes.Color.Remove($ColorTheme)
+                    if ($script:userThemeData.Themes.Color.ContainsKey($ColorTheme)) {
+                        $script:userThemeData.Themes.Color.Remove($ColorTheme)
                     } else {
-                        # We shouldn't be here
                         Write-Error "Color theme [$ColorTheme] is not registered."
                     }
-                    Remove-Item $themePath -Force
+                    Remove-Item -LiteralPath $themePath -Force
                 }
             }
         } else {
-            Write-Error ("Color theme [{0}] is active. Please select another theme before removing this it." -f $ColorTheme)
+            Write-Error ("Color theme [{0}] is active. Please select another theme before removing it." -f $ColorTheme)
         }
     }
 
     if ($IconTheme) {
         if ($currentTheme.Icon.Name -ne $IconTheme) {
             $themePath = Join-Path $themeStoragePath "$($IconTheme)_icon.xml"
-            if (-not (Test-Path $themePath)) {
+            if (-not (Test-Path -LiteralPath $themePath)) {
                 Write-Error "Could not find theme file [$themePath]"
             } else {
-                if ($Force -or $PSCmdlet.ShouldProcess($ColorTheme, 'Remove icon theme')) {
-                    if ($userThemeData.Themes.Icon.ContainsKey($IconTheme)) {
-                        $userThemeData.Themes.Icon.Remove($IconTheme)
+                if ($Force -or $PSCmdlet.ShouldProcess($IconTheme, 'Remove icon theme')) {
+                    if ($script:userThemeData.Themes.Icon.ContainsKey($IconTheme)) {
+                        $script:userThemeData.Themes.Icon.Remove($IconTheme)
                     } else {
-                        # We shouldn't be here
                         Write-Error "Icon theme [$IconTheme] is not registered."
                     }
-                    Remove-Item $themePath -Force
+                    Remove-Item -LiteralPath $themePath -Force
                 }
             }
         } else {
-            Write-Error ("Icon theme [{0}] is active. Please select another theme before removing this it." -f $IconTheme)
+            Write-Error ("Icon theme [{0}] is active. Please select another theme before removing it." -f $IconTheme)
         }
     }
 }
