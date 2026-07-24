@@ -4,8 +4,10 @@ function Get-ThemeStoragePath {
     param()
 
     if ($IsLinux -or $IsMacOs) {
-        if (-not ($basePath = $env:XDG_CONFIG_HOME)) {
-            $basePath = [IO.Path]::Combine($HOME, '.local', 'share')
+        if (-not ($basePath = $env:XDG_DATA_HOME)) {
+            if (-not ($basePath = $env:XDG_CONFIG_HOME)) {
+                $basePath = [IO.Path]::Combine($HOME, '.local', 'share')
+            }
         }
     } else {
         if (-not ($basePath = $env:APPDATA)) {

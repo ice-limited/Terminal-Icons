@@ -4,11 +4,14 @@ function Import-ColorTheme {
     param()
 
     $hash = @{}
-    (Get-ChildItem -Path $moduleRoot/Data/colorThemes).ForEach({
+    $themeDir = Join-Path $script:moduleRoot 'Data/colorThemes'
+    (Get-ChildItem -Path $themeDir -Filter '*.psd1').ForEach({
         $colorData = Import-PowerShellDataFile $_.FullName
-        $hash[$colorData.Name] = $colorData
-        $hash[$colorData.Name].Types.Directories[''] = $colorReset
-        $hash[$colorData.Name].Types.Files['']       = $colorReset
+        if ($colorData -and $colorData.Name) {
+            $hash[$colorData.Name] = $colorData
+            $hash[$colorData.Name].Types.Directories[''] = $script:colorReset
+            $hash[$colorData.Name].Types.Files['']       = $script:colorReset
+        }
     })
     $hash
 }

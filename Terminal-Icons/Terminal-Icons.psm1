@@ -1,19 +1,18 @@
 # Dot source public/private functions
-# $public  = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Public/*.ps1'))  -Recurse -ErrorAction Stop)
-# $private = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Private/*.ps1')) -Recurse -ErrorAction Stop)
-# @($public + $private).ForEach({
-#     try {
-#         . $_.FullName
-#     } catch {
-#         throw $_
-#         $PSCmdlet.ThrowTerminatingError("Unable to dot source [$($import.FullName)]")
-#     }
-# })
+$public  = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Public/*.ps1'))  -Recurse -ErrorAction Stop)
+$private = @(Get-ChildItem -Path ([IO.Path]::Combine($PSScriptRoot, 'Private/*.ps1')) -Recurse -ErrorAction Stop)
+@($public + $private).ForEach({
+    try {
+        . $_.FullName
+    } catch {
+        throw $_
+    }
+})
 
 $moduleRoot    = $PSScriptRoot
 $glyphs        = . $moduleRoot/Data/glyphs.ps1
 $escape        = [char]27
-$colorReset    = "${escape}[0m"
+$colorReset    = if (Test-Path variable:PSStyle) { $PSStyle.Reset } else { "${escape}[0m" }
 $defaultTheme  = 'devblackops'
 $userThemePath = Get-ThemeStoragePath
 $userThemeData = @{

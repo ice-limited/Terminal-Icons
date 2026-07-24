@@ -4,7 +4,8 @@ function Import-IconTheme {
     param()
 
     $hash = @{}
-    (Get-ChildItem -Path $moduleRoot/Data/iconThemes).ForEach({
+    $themeDir = Join-Path $script:moduleRoot 'Data/iconThemes'
+    (Get-ChildItem -Path $themeDir -Filter '*.psd1').ForEach({
         $hash.Add($_.Basename, (Import-PowerShellDataFile $_.FullName))
     })
     $hash
