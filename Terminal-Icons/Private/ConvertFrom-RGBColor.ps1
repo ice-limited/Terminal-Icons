@@ -13,10 +13,12 @@ function ConvertFrom-RGBColor {
         $g   = [convert]::ToInt32($RGB.SubString(2,2), 16)
         $b   = [convert]::ToInt32($RGB.SubString(4,2), 16)
 
-        if (Test-Path variable:PSStyle) {
-            $PSStyle.Foreground.FromRgb($r, $g, $b)
+        $color = Get-PSStyleCompatible -Member Foreground
+        if ($color) {
+            $color.FromRgb($r, $g, $b)
         } else {
-            "${script:escape}[38;2;$r;$g;$b`m"
+            $escape = [char]27
+            "${escape}[38;2;$r;$g;$b`m"
         }
     }
 }
